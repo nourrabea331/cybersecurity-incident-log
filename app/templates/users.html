@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% block title %}Users{% endblock %}
+{% block body %}
+<h1>Users</h1>
+<div class="cols">
+  <section><div class="scroll"><table><thead><tr><th>Name</th><th>Email</th><th>Role</th></tr></thead><tbody>
+    {% for r in rows %}<tr><td>{{ r.name }}</td><td>{{ r.email }}</td><td>{{ r.role }}</td></tr>{% endfor %}
+  </tbody></table></div></section>
+  <aside>
+    <form method="post" class="stack box"><h2>Create account</h2>
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <label>Name <input name="name" required></label>
+      <label>Email <input type="email" name="email" required></label>
+      <label>Password <input type="password" name="password" minlength="8" required></label>
+      <label>Role <select name="role"><option>analyst</option><option>manager</option><option>admin</option></select></label>
+      <button>Create account</button></form>
+  </aside>
+</div>
+{% endblock %}

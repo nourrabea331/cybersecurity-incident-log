@@ -1,0 +1,56 @@
+{% extends "base.html" %}{% block title %}Incident {{ i.incident_id }}{% endblock %}
+{% block body %}
+<p class="crumb"><a href="{{ url_for('incidents') }}">All incidents</a></p>
+<h1>#{{ i.incident_id }} {{ i.title }}</h1>
+{% set cur = STATUSES.index(i.status) %}
+<ol class="track">
+  {% for s in STATUSES %}<li class="{{ 'done' if loop.index0 < cur else ('now' if loop.index0 == cur) }}">{{ s }}</li>{% endfor %}
+</ol>
+<div class="cols">
+  <section>
+    <h2>Details</h2>
+    <dl>
+      <dt>Category</dt><dd>{{ i.category or 'Not classified' }}</dd>
+      <dt>Severity</dt><dd class="sev-text sev-{{ (i.severity or 'none')|lower }}">{{ i.severity or 'Not set' }}</dd>
+      <dt>Assigned to</dt><dd>{{ i.assignee or 'Unassigned' }}</dd>
+      <dt>Date detected</dt><dd>{{ i.date_detected }}</dd>
+      <dt>Detection method</dt><dd>{{ i.detection_method or 'Not recorded' }}</dd>
+      <dt>Source</dt><dd>{{ i.source or 'Not recorded' }}</dd>
+      <dt>Logged by</dt><dd>{{ i.reporter }}</dd>
+    </dl>
+    <h2>Description</h2><p class="pre">{{ i.description }}</p>
+    <h2>Affected assets</h2>
+    {% if assets %}<ul>{% for a in assets %}<li>{{ a.name }} <small>{{ a.type }}</small></li>{% endfor %}</ul>{% else %}<p class="empty">No assets recorded.</p>{% endif %}
+  </section>
+  <aside>
+    {% if closed %}<p class="flash">This incident is closed and read-only.</p>{% endif %}
+    {% if can_classify %}
+    <form method="post" action="{{ url_for('classify', iid=i.incident_id) }}" class="stack box"><h2>Classify</h2>
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <label>Category <select name="category_id" required><option value="">Choose</option>
+        {% for c in categories %}<option value="{{ c.category_id }}" {{ 'selected' if c.name == i.category }}>{{ c.name }}</option>{% endfor %}</select></label>
+      <label>Severity <select name="severity_id" required><option value="">Choose</option>
+        {% for s in severities %}<option value="{{ s.severity_id }}" {{ 'selected' if s.name == i.severity }}>{{ s.name }} (respond within {{ s.response_deadline_hours }} h)</option>{% endfor %}</select></label>
+      <button>Save classification</button></form>
+    {% endif %}
+    {% if can_assign %}
+    <form method="post" action="{{ url_for('assign', iid=i.incident_id) }}" class="stack box"><h2>Assign</h2>
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <label>Analyst <select name="analyst_id" required><option value="">Choose</option>
+        {% for a in analysts %}<option value="{{ a.user_id }}" {{ 'selected' if a.user_id == i.assigned_to }}>{{ a.name }}</option>{% endfor %}</select></label>
+      <button>Assign analyst</button></form>
+    {% endif %}
+    {% if can_status %}
+    <form method="post" action="{{ url_for('set_status', iid=i.incident_id) }}" class="stack box"><h2>Update status</h2>
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <label>New status <select name="status">
+        {% for s in STATUSES %}{% if s != 'Closed' or user.role == 'manager' %}<option {{ 'selected' if s == i.status }}>{{ s }}</option>{% endif %}{% endfor %}</select></label>
+      <button>Update status</button></form>
+    {% elif not closed and user.role == 'analyst' %}<p class="empty">Only the assigned analyst or a manager can change the status.</p>{% endif %}
+  </aside>
+</div>
+<h2>Status history</h2>
+<div class="scroll"><table><thead><tr><th>When</th><th>Change</th><th>By</th></tr></thead><tbody>
+{% for h in history %}<tr><td>{{ h.changed_at }}</td><td>{{ (h.old_status + ' to ') if h.old_status }}{{ h.new_status }}</td><td>{{ h.who }}</td></tr>{% endfor %}
+</tbody></table></div>
+{% endblock %}

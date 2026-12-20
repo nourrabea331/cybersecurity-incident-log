@@ -1,0 +1,28 @@
+{% extends "base.html" %}{% block title %}Incidents{% endblock %}
+{% block body %}
+<h1>Incidents</h1>
+<div class="tabs">
+  <a href="{{ url_for('incidents') }}" class="{{ '' if status else 'on' }}">All</a>
+  {% for s in STATUSES %}<a href="{{ url_for('incidents', status=s) }}" class="{{ 'on' if status == s }}">{{ s }} <b>{{ counts.get(s, 0) }}</b></a>{% endfor %}
+</div>
+{% if rows %}
+<div class="scroll"><table>
+  <thead><tr><th>No.</th><th>Title</th><th>Category</th><th>Severity</th><th>Status</th><th>Assigned to</th><th>Detected</th></tr></thead>
+  <tbody>
+  {% for r in rows %}
+  <tr class="sev-{{ (r.severity or 'none')|lower }}">
+    <td>{{ r.incident_id }}</td>
+    <td><a href="{{ url_for('detail', iid=r.incident_id) }}">{{ r.title }}</a></td>
+    <td>{{ r.category or 'Not classified' }}</td>
+    <td>{{ r.severity or 'Not set' }}</td>
+    <td>{{ r.status }}</td>
+    <td>{{ r.assignee or 'Unassigned' }}</td>
+    <td>{{ r.date_detected }}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% else %}
+<p class="empty">No incidents{{ ' with this status' if status }}. {% if user.role in ('analyst','manager') %}<a href="{{ url_for('new_incident') }}">Log the first one.</a>{% endif %}</p>
+{% endif %}
+{% endblock %}

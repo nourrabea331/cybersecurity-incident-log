@@ -1,0 +1,21 @@
+{% extends "base.html" %}{% block title %}Log incident{% endblock %}
+{% block body %}
+<section class="narrow wide">
+  <h1>Log an incident</h1>
+  <form method="post" class="stack">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <label>Title <input name="title" maxlength="150" required></label>
+    <label>Description <textarea name="description" rows="5" required></textarea></label>
+    <div class="two">
+      <label>Date detected <input type="date" name="date_detected" required></label>
+      <label>Detection method <input name="detection_method" placeholder="For example: SIEM alert, user report"></label>
+    </div>
+    <label>Source <input name="source" placeholder="For example: email gateway, firewall log"></label>
+    <fieldset><legend>Affected assets</legend>
+      {% for a in assets %}<label class="check"><input type="checkbox" name="assets" value="{{ a.asset_id }}"> {{ a.name }} <small>{{ a.type }}</small></label>{% endfor %}
+      <div class="two"><label>Add a new asset <input name="new_asset"></label><label>Asset type <input name="new_asset_type" placeholder="Server, Database, Application"></label></div>
+    </fieldset>
+    <button>Log incident</button>
+  </form>
+</section>
+{% endblock %}
